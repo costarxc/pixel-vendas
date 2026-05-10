@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC SemiJoias 18k — Registrar Venda</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { background: white; border-radius: 16px; padding: 32px; width: 100%; max-width: 480px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+  .logo { text-align: center; margin-bottom: 24px; }
+  .logo h1 { font-size: 22px; color: #1a1a2e; font-weight: 700; }
+  .logo p { color: #888; font-size: 13px; margin-top: 4px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+  select, input { width: 100%; padding: 11px 14px; border: 1.5px solid #e0e0e0; border-radius: 10px; font-size: 14px; color: #333; outline: none; transition: border 0.2s; margin-bottom: 16px; }
+  select:focus, input:focus { border-color: #d4af37; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #d4af37, #f0c040); border: none; border-radius: 12px; color: #1a1a2e; font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; margin-top: 4px; }
+  .btn:hover { opacity: 0.9; }
+  .status { margin-top: 16px; padding: 12px 16px; border-radius: 10px; font-size: 14px; text-align: center; display: none; }
+  .status.success { background: #e8f5e9; color: #2e7d32; display: block; }
+  .status.error { background: #ffebee; color: #c62828; display: block; }
+  .status.loading { background: #e3f2fd; color: #1565c0; display: block; }
+  .divider { height: 1px; background: #f0f0f0; margin: 20px 0; }
+  .history { margin-top: 8px; }
+  .history h3 { font-size: 14px; color: #888; margin-bottom: 12px; font-weight: 600; }
+  .sale-item { background: #f8f9fa; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+  .sale-top { display: flex; justify-content: space-between; align-items: center; }
+  .sale-info { font-size: 13px; color: #333; font-weight: 600; }
+  .sale-sub { font-size: 11px; color: #888; margin-top: 3px; }
+  .sale-value { font-weight: 700; color: #2e7d32; font-size: 15px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .badge.br { background: #e8f5e9; color: #2e7d32; }
+  .badge.usa { background: #e3f2fd; color: #1565c0; }
+  .pixel-row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .pixel-row label { margin: 0; white-space: nowrap; }
+  .pixel-row input { margin: 0; }
+  .total-box { background: linear-gradient(135deg, #1a1a2e, #2d2d5e); border-radius: 12px; padding: 14px 18px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .total-box span { color: #aaa; font-size: 13px; }
+  .total-box strong { color: #f0c040; font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <h1>💎 RC SemiJoias 18k</h1>
+    <p>Registrar venda no Pixel do Facebook</p>
+  </div>
+
+  <div class="pixel-row">
+    <label>🎯 Pixel ID:</label>
+    <input type="text" id="pixelId" value="975504840908640">
+  </div>
+
+  <div class="divider"></div>
+
+  <label>📍 Mercado</label>
+  <select id="mercado" onchange="atualizarMercado()">
+    <option value="BR">🇧🇷 Brasil</option>
+    <option value="USA" selected>🇺🇸 EUA</option>
+  </select>
+
+  <label>📦 Produto</label>
+  <input type="text" id="produto" value="Cordão + Pingente 12mm">
+
+  <div class="row">
+    <div>
+      <label>💰 Valor</label>
+      <input type="number" id="valor" value="2000" min="1">
+    </div>
+    <div>
+      <label>💱 Moeda</label>
+      <select id="moeda">
+        <option value="BRL" selected>BRL (R$)</option>
+        <option value="USD">USD ($)</option>
+      </select>
+    </div>
+  </div>
+
+  <label>👤 Nome do cliente (opcional)</label>
+  <input type="text" id="cliente" placeholder="Ex: João Silva">
+
+  <label>📱 Telefone do cliente</label>
+  <input type="text" id="telefone" value="+17746067534" placeholder="+5511999999999">
+
+  <label>📧 Email do cliente (opcional)</label>
+  <input type="text" id="email" placeholder="Ex: cliente@email.com">
+
+  <button class="btn" onclick="registrarVenda()">✅ Registrar Venda no Pixel</button>
+
+  <div class="status" id="status"></div>
+
+  <div class="history" id="historySection" style="display:none">
+    <div class="divider"></div>
+    <h3>📋 Vendas registradas hoje</h3>
+    <div id="historyList"></div>
+    <div class="total-box" id="totalBox" style="display:none">
+      <span>💰 Total do dia</span>
+      <strong id="totalValor">R$0</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+  const sales = [];
+
+  function atualizarMercado() {
+    const m = document.getElementById('mercado').value;
+    document.getElementById('moeda').value = m === 'BR' ? 'BRL' : 'USD';
+    document.getElementById('valor').value = m === 'BR' ? 749 : 1500;
+  }
+
+  async function sha256(msg) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function registrarVenda() {
+    const pixelId = document.getElementById('pixelId').value.trim();
+    const mercado = document.getElementById('mercado').value;
+    const valor = parseFloat(document.getElementById('valor').value);
+    const moeda = document.getElementById('moeda').value;
+    const cliente = document.getElementById('cliente').value.trim();
+    const telefone = document.getElementById('telefone').value.trim().replace(/\s/g,'');
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const produto = document.getElementById('produto').value.trim();
+    const statusEl = document.getElementById('status');
+
+    if (!pixelId) { showStatus('error', '❌ Informe o Pixel ID!'); return; }
+    if (!valor || valor <= 0) { showStatus('error', '❌ Informe um valor válido!'); return; }
+
+    showStatus('loading', '⏳ Registrando venda no pixel...');
+
+    // Inicializa pixel
+    if (!window.fbq) {
+      !function(f,b,e,v,n,t,s){
+        if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)
+      }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', pixelId);
+    }
+
+    // Monta userData com hash
+    const userData = {};
+    if (telefone) userData.ph = await sha256(telefone.replace(/\D/g,''));
+    if (email) userData.em = await sha256(email);
+
+    // Dispara evento Purchase
+    fbq('track', 'Purchase', {
+      value: valor,
+      currency: moeda,
+      content_name: produto,
+      content_type: 'product',
+      contents: [{ id: 'kit_joias', quantity: 1, item_price: valor }],
+      ...userData
+    });
+
+    // Salva histórico
+    const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    sales.unshift({ mercado, produto, valor, moeda, cliente, telefone, hora });
+
+    setTimeout(() => {
+      showStatus('success', `✅ Venda de ${moeda === 'BRL' ? 'R$' : '$'}${valor.toLocaleString()} registrada com sucesso! ${telefone ? '📱 Telefone enviado ao pixel.' : ''}`);
+      atualizarHistorico();
+      document.getElementById('cliente').value = '';
+      document.getElementById('telefone').value = '';
+      document.getElementById('email').value = '';
+    }, 1200);
+  }
+
+  function showStatus(type, msg) {
+    const el = document.getElementById('status');
+    el.className = `status ${type}`;
+    el.textContent = msg;
+  }
+
+  function atualizarHistorico() {
+    const section = document.getElementById('historySection');
+    const list = document.getElementById('historyList');
+    const totalBox = document.getElementById('totalBox');
+    section.style.display = 'block';
+    totalBox.style.display = 'flex';
+
+    list.innerHTML = sales.map(s => `
+      <div class="sale-item">
+        <div class="sale-top">
+          <div class="sale-info">${s.produto} <span class="badge ${s.mercado === 'BR' ? 'br' : 'usa'}">${s.mercado}</span></div>
+          <div class="sale-value">${s.moeda === 'BRL' ? 'R$' : '$'}${s.valor.toLocaleString()}</div>
+        </div>
+        <div class="sale-sub">${s.cliente ? s.cliente + ' • ' : ''}${s.telefone ? s.telefone + ' • ' : ''}${s.hora}</div>
+      </div>
+    `).join('');
+
+    const totalBRL = sales.filter(s => s.moeda === 'BRL').reduce((a, s) => a + s.valor, 0);
+    const totalUSD = sales.filter(s => s.moeda === 'USD').reduce((a, s) => a + s.valor, 0);
+    let totalStr = '';
+    if (totalBRL > 0) totalStr += `R$${totalBRL.toLocaleString()} `;
+    if (totalUSD > 0) totalStr += `$${totalUSD.toLocaleString()}`;
+    document.getElementById('totalValor').textContent = totalStr;
+  }
+</script>
+</body>
+</html>
